@@ -1,0 +1,29 @@
+[
+  {
+    "model": "museum.exhibit",
+    "pk": 1,
+    "fields": {
+      "name": "Старинная монета",
+      "description": "Монета из меди.",
+      "hall": "Зал 1"
+    }
+  },
+  {
+    "model": "museum.exhibit",
+    "pk": 2,
+    "fields": {
+      "name": "Глиняный кувшин",
+      "description": "Посуда из глины.",
+      "hall": "Зал 2"
+    }
+  },
+  {
+    "model": "museum.exhibit",
+    "pk": 3,
+    "fields": {
+      "name": "Картина",
+      "description": "Пейзаж, написанный маслом.",
+      "hall": "Зал 3"
+    }
+  }
+]

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Экспонаты</title>
+</head>
+<body>
+    <h1>Экспонаты музея</h1>
+    <ul>
+        {% for exhibit in exhibits %}
+            <li><a href="{% url 'exhibit_detail' exhibit.pk %}">{{ exhibit.name }}</a></li>
+        {% empty %}
+            <li>Экспонатов пока нет.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'home' %}">На главную</a>
+</body>
+</html>

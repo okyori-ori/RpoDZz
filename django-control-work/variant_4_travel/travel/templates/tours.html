@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Наши туры</h2>
+    <div class="cards">
+        {% for tour in tours %}
+            <div class="card">
+                <h3>{{ tour.name }}</h3>
+                <p>Страна: {{ tour.country }}</p>
+                <p>Цена: {{ tour.price }} руб.</p>
+                {% if tour.is_hot %}
+                    <p class="hot">Горящий тур</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>Туров пока нет.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

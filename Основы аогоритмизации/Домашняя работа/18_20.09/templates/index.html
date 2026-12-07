@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Список любимых книг</h1>{% for book in books %}<article><h2><a href="{{ url_for('book_detail',book_id=book.id) }}">{{ book.title }}</a></h2><p>{{ book.author }} · {{ book.year }}</p></article>{% else %}<p>Книг пока нет.</p>{% endfor %}{% endblock %}

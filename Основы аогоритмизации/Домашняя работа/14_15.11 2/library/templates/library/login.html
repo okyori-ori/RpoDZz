@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h2>Вход читателя</h2><form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button>Войти</button></form>{% endblock %}

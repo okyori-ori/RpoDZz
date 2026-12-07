@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h2>{{ request.user.first_name }}, добро пожаловать в игровой клуб!</h2><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>Выйти</button></form>{% endblock %}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetLab · Общий чат</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#162f43;font:16px/1.5 system-ui}
+main{width:min(960px,94%);margin:5vh auto}header,form{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:17px}
+section,aside{background:white;border:1px solid #d6e1e6;border-radius:18px;padding:20px;min-width:0}
+article{display:grid;grid-template-columns:1fr 240px;gap:14px;margin:18px 0}
+input,button{padding:12px;border:1px solid #bdced5;border-radius:10px;font:inherit}
+input{flex:1;min-width:0}button{background:#086961;color:white;cursor:pointer;border:none}
+button:disabled{opacity:.45;cursor:default}#log{height:42vh;overflow:auto;margin-bottom:16px}
+p{margin:6px 0;overflow-wrap:anywhere}.meta,small{color:#536b7d}.error{color:#a63626}
+.chat,.private{background:#eef6fa;border-radius:10px;padding:10px}.private{background:#fff1d2}
+#leave{background:#354a62}#users{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:680px){article{grid-template-columns:1fr}form{flex-wrap:wrap;gap:6px}input{flex-basis:100%}section,aside{padding:12px}}
+</style></head><body><main>
+<header><h1>NetLab · Общий чат</h1><span id="status">Нет связи</span></header>
+<form id="login"><input aria-label="Ваше имя" id="name" maxlength="20" placeholder="Ваше имя" required>
+<button id="join">Подключиться</button><button type="button" id="leave" disabled>Отключиться</button></form>
+<article><section><div id="log" role="log"></div>
+<form id="compose"><input aria-label="Сообщение" id="message" maxlength="200" placeholder="Сообщение" disabled>
+<button id="send" disabled>Отправить</button></form></section>
+<aside><h2>В сети · <span id="total">0</span></h2><div id="users"></div>
+<h2>Сообщений · <span id="count">0</span></h2>
+<small>/who — кто в сети<br>/msg Имя: текст — лично<br>До 5 сообщений за 10 с</small></aside></article>
+</main><script>
+const el=id=>document.getElementById(id);
+let socket;
+function line(text,style='meta'){
+  const p=document.createElement('p');
+  p.className=style;
+  p.textContent=text;
+  el('log').append(p);
+  el('log').scrollTop=el('log').scrollHeight;
+}
+el('login').onsubmit=e=>{
+  e.preventDefault();
+  const name=el('name').value.trim();
+  if(!name||el('join').disabled) return;
+  el('join').disabled=el('name').disabled=true;
+  el('status').textContent='Подключение…';
+  socket=new WebSocket('ws://'+location.host+'/ws');
+  socket.onopen=()=>socket.send(JSON.stringify({type:'join',name}));
+  socket.onmessage=event=>{
+    const d=JSON.parse(event.data);
+    if(d.count!==undefined) el('count').textContent=d.count;
+    if(d.type==='WELCOME'){
+      el('message').disabled=el('send').disabled=el('leave').disabled=false;
+      el('status').textContent='В сети · '+d.name;
+      el('message').focus();
+    }
+    if(d.type==='online'){
+      el('users').textContent=d.users.map((n,i)=>n+' · '+d.times[i]).join('\n');
+      el('total').textContent=d.users.length;
+    }else if(d.type==='who') line('В сети: '+d.users.join(', '));
+    else if(d.type==='error'){
+      line(d.code+' · '+d.message,'error');
+      if(el('send').disabled) socket.close();
+    }else if(['chat','private'].includes(d.type)){
+      line(d.time+' · '+d.name+(d.to?' → '+d.to+' (лично)':'')+': '+d.text,d.type);
+    }else if(d.text) line(d.text);
+  };
+  socket.onerror=()=>line('Ошибка соединения','error');
+  socket.onclose=e=>{
+    line('Соединение закрыто · '+e.code);
+    el('status').textContent='Нет связи';
+    el('join').disabled=el('name').disabled=false;
+    el('message').disabled=el('send').disabled=el('leave').disabled=true;
+    el('users').textContent='';el('total').textContent='0';
+  };
+};
+el('leave').onclick=()=>socket.close(1000,'Bye');
+el('compose').onsubmit=e=>{
+  e.preventDefault();
+  const text=el('message').value.trim();
+  if(!text||socket?.readyState!==WebSocket.OPEN) return;
+  socket.send(JSON.stringify({type:'chat',text}));
+  el('message').value='';
+};
+</script></body></html>

@@ -1,0 +1,10 @@
+import net from 'node:net';
+import readline from 'node:readline';
+const socket = net.connect(3020,'127.0.0.1');
+const input = readline.createInterface({input:process.stdin,output:process.stdout});
+input.on('line',line=>{if(socket.writable) socket.write(line+'\n');});
+input.on('close',()=>socket.end());
+socket.setEncoding('utf8');
+socket.on('data',data=>process.stdout.write(data));
+socket.on('error',e=>console.error('Ошибка подключения:',e.code));
+socket.on('close',()=>input.close());

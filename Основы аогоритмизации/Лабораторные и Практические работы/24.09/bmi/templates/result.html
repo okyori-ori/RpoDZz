@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<h1>Результат расчёта</h1><aside>ИМТ, кг/м²<strong class="big">{{ value }}</strong>{{ label }}</aside>
+<p>Возраст (лет) — {{ age }}. Категория определена по учебной шкале задания.</p>
+<a href="/">Рассчитать ещё раз</a>{% endblock %}

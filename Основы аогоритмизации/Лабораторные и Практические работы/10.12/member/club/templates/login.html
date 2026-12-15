@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<h1>Вход</h1>
+<form method="post" novalidate>{% csrf_token %}{{ form.as_p }}<button>Войти</button></form>
+<nav><a href="/signup/">Создать аккаунт</a></nav>{% endblock %}

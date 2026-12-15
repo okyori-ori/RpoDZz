@@ -1,0 +1,5 @@
+{{ form.hidden_tag() }}
+{% for field in form if field.type not in ['CSRFTokenField','HiddenField'] %}
+<div class="{{ 'bad' if field.errors else '' }}">{{ field.label }} {{ field() }}
+{% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}</div>
+{% endfor %}

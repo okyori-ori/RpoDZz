@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Привет, {{ user.username }}!</h1><h2>Мои мероприятия</h2>
+{% for record in records %}<article><strong>{{ record.event.date|date:"d.m.Y" }}</strong><h2>{{ record.event.title }}</h2></article>
+{% empty %}<p>Вы пока не записаны на мероприятия</p>{% endfor %}
+<form method="post" action="/logout/">{% csrf_token %}<button>Выйти</button></form>{% endblock %}

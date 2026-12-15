@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<h1>{{ 'Изменить задачу' if editing else 'Новая задача' }}</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="error">{{ error }}</div><label>Название<input name="title" value="{{ task.title }}" required></label>
+<label>Категория<input name="category" value="{{ task.category }}" required></label>
+<label>Описание<textarea name="description" rows="4">{{ task.description }}</textarea></label>
+<button>Сохранить</button></form><nav><a href="/">Назад к списку</a></nav>{% endblock %}

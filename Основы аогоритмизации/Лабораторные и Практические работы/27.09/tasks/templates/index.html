@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block content %}
+<h1>Список задач</h1><nav><a class="btn" href="/add">＋ Добавить задачу</a></nav>
+<form class="row"><select name="category" aria-label="Категория"><option value="">Все категории</option>
+{% for c in categories %}<option {% if c==category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Сортировка"><option value="open">Сначала активные</option>
+<option value="done" {% if order=='done' %}selected{% endif %}>Сначала готовые</option></select><button>Применить</button></form>
+<aside>В работе <strong>{{ tasks|length - completed }}</strong> · Выполнено <strong>{{ completed }}</strong></aside>
+{% for task in tasks %}<article><small>{{ task.category }} · {{ 'Выполнено' if task.done else 'В работе' }}</small>
+<h2 class="{{ 'done' if task.done }}">{{ task.title }}</h2><p>{{ task.description }}</p>
+<nav><form method="post" action="{{ url_for('toggle',task_id=task.id,category=category,sort=order) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ 'Вернуть в работу' if task.done else 'Готово' }}</button></form>
+<a href="/edit/{{ task.id }}">Изменить</a><form method="post" action="/delete/{{ task.id }}" onsubmit="return confirm('Удалить задачу?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Удалить</button></form></nav></article>
+{% else %}<p>Здесь пока нет задач. Добавьте первую или измените фильтр.</p>{% endfor %}{% endblock %}

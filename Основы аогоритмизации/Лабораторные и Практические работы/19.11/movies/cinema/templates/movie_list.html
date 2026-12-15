@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}<h1>Каталог фильмов</h1>
+<nav><a class="btn" href="/movie/add/">＋ Фильм</a><a href="/director/add/">Добавить режиссёра</a><a href="/genre/add/">Добавить жанр</a></nav>
+<form class="row"><input aria-label="Название" name="q" value="{{ query }}" placeholder="Название">
+<select name="genre" aria-label="Жанр"><option value="">Все жанры</option>{% for g in genres %}
+<option value="{{ g.pk }}" {% if selected == g.pk|stringformat:"s" %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Сортировка"><option value="title">По названию</option>
+<option value="-year" {% if sort == '-year' %}selected{% endif %}>Сначала новые</option><option value="year" {% if sort == 'year' %}selected{% endif %}>Сначала старые</option>
+<option value="-rating" {% if sort == '-rating' %}selected{% endif %}>По рейтингу</option>
+<option value="duration_minutes" {% if sort == 'duration_minutes' %}selected{% endif %}>По длительности</option></select><button>Показать</button></form>
+{% for film in films %}<article><small>{{ film.genre }} · {{ film.director.country }}</small><h2>{{ film.title }} ({{ film.year }}) — {{ film.director }}</h2>
+<strong>★ {{ film.rating }}</strong> · {{ film.duration_minutes }} мин</article>{% empty %}<p>Фильмы не найдены. Проверьте фильтр или добавьте фильм.</p>{% endfor %}{% endblock %}
